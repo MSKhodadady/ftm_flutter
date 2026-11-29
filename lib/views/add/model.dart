@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:ftm_flutter/models/selected_files_state.dart';
-import 'package:ftm_flutter/models/driver.dart';
 import 'package:ftm_flutter/models/file_tag.dart';
 import 'package:ftm_flutter/repos/driver.dart';
 
@@ -12,21 +11,10 @@ class AddViewModel extends ChangeNotifier {
 
   List<String> _chosenTags = [];
   List<String> get chosenTags => _chosenTags;
-  DriverDatabase? _dd;
   List<FileTag> get selectedFiles => selectedFilesState.selectedFiles;
 
-  Future<DriverDatabase> _getDriverDatabase() async {
-    if (_dd == null) {
-      var res = await driverRepo.getCurrentDriver();
-
-      _dd = res.currentDriver;
-    }
-
-    return _dd!;
-  }
-
   Future<void> onPressAdd() async {
-    final dd = await _getDriverDatabase();
+    final dd = await driverRepo.getCurrentDriver();
 
     final fts = selectedFilesState.selectedFiles.map(
       (e) => FileTag(

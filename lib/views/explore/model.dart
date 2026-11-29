@@ -10,7 +10,6 @@ class ExploreViewModel extends ChangeNotifier {
     required this.driverRepo,
   });
 
-  DriverDatabase? _driverDatabase;
   bool integrityChecked = false;
 
   List<FileTag>? _files; // null means not-loaded
@@ -22,13 +21,7 @@ class ExploreViewModel extends ChangeNotifier {
   List<FileTag>? get files => _files;
 
   Future<DriverDatabase> init() async {
-    if (_driverDatabase == null) {
-      final res = await driverRepo.getCurrentDriver();
-      _driverDatabase = res.currentDriver;
-      return res.currentDriver;
-    } else {
-      return _driverDatabase!;
-    }
+    return await driverRepo.getCurrentDriver();
   }
 
   Future<void> getFilesList() async {
@@ -43,12 +36,8 @@ class ExploreViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  //: TODO: redundant
   Future<void> fullRefresh() async {
-    if (_driverDatabase != null) {
-      _driverDatabase!.db.close();
-      _driverDatabase = null;
-    }
-
     getFilesList();
   }
 

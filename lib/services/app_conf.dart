@@ -6,11 +6,28 @@ import 'package:ftm_flutter/models/app_conf.dart';
 import 'package:ftm_flutter/models/driver.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:synchronized/synchronized.dart';
 
 const _desktopAppConfDir = '.ftm'; //: for windows, linux, mac os
 const _mainConfFileName = 'app-conf.json';
 
+abstract interface class OnAppConfChange {
+  void onAppChange(AppConf ac);
+}
+
 class AppConfService {
+  final List<OnAppConfChange> _listeners = [];
+  AppConf? _current;
+  final _readAppConfLock = Lock();
+
+  void subscribeToChanges(OnAppConfChange item) {
+    _listeners.add(item);
+  }
+
+  void unsubscribe(OnAppConfChange value) {
+    _listeners.remove(value);
+  }
+
   static Future<String> _getMainConfPath() async {
     if (isDesktop()) {
       return p.join(getHomePath(), _desktopAppConfDir, _mainConfFileName);
@@ -23,49 +40,40 @@ class AppConfService {
     }
   }
 
-  Future<AppConf> readAppConf() async {
-    final mainConfPath = await _getMainConfPath();
-    final mainConfFile = File(mainConfPath);
+  Future<AppConf> readAppConf({bool force = false}) async {
+    return _readAppConfLock.synchronized(() async {
+      if (_current == null || force) {
+        final mainConfPath = await _getMainConfPath();
+        final mainConfFile = File(mainConfPath);
 
-    AppConf mc;
-    if (!mainConfFile.existsSync()) {
-      await mainConfFile.parent.create(recursive: true);
-      mc = AppConf.appStarter();
-    } else {
-      mc = AppConf.fromJson(await mainConfFile.readAsString());
-    }
+        AppConf mc;
+        if (!mainConfFile.existsSync()) {
+          await mainConfFile.parent.create(recursive: true);
+          mc = AppConf.appStarter();
+        } else {
+          mc = AppConf.fromJson(await mainConfFile.readAsString());
+        }
 
-    _writeAppConf(mc);
+        _current = mc;
+        await _writeAndNotify(mc);
+      }
 
-    return mc;
+      return _current!;
+    });
   }
 
-  Future<void> _writeAppConf(AppConf newAc) async {
+  Future<void> _writeAndNotify(AppConf newAc) async {
     final path = await _getMainConfPath();
     final mainConfFile = File(path);
     await mainConfFile.writeAsString(jsonEncode(newAc.toMap()));
+
+    _current = newAc;
+
+    //: NOTIFY
+    for (var e in _listeners) {
+      e.onAppChange(newAc);
+    }
   }
-
-  // Future<AppConf> forceRemove(Driver driver) async {
-  //   final ac = await readAppConf();
-
-  //   final neoDs =
-  //       ac.drivers.where((element) => element.name != driver.name).toList();
-
-  //   AppConf newAc;
-
-  //   if (neoDs.isEmpty) {
-  //     newAc = AppConf.appStarter();
-  //   } else {
-  //     newAc = AppConf(
-  //       neoDs,
-  //       ac.currentDriver == driver.name ? neoDs[0].name : ac.currentDriver,
-  //     );
-  //   }
-  //   await _writeAppConf(newAc);
-
-  //   return newAc;
-  // }
 
   Future<AppConf> addDriver(Driver newDriver) async {
     final ac = await readAppConf();
@@ -85,7 +93,7 @@ class AppConfService {
 
     final newAC = AppConf([...ac.drivers, newDriver], ac.currentDriver);
 
-    _writeAppConf(newAC);
+    _writeAndNotify(newAC);
 
     return newAC;
   }
@@ -106,7 +114,7 @@ class AppConfService {
       ac.currentDriver == driverName ? newName : ac.currentDriver,
     );
 
-    _writeAppConf(newAc);
+    _writeAndNotify(newAc);
 
     return newAc;
   }
@@ -126,7 +134,7 @@ class AppConfService {
         ac.drivers.where((element) => element.name != driverName).toList();
 
     var newAc = AppConf(neoDs, ac.currentDriver);
-    _writeAppConf(newAc);
+    _writeAndNotify(newAc);
 
     return newAc;
   }
@@ -139,7 +147,7 @@ class AppConfService {
     }
 
     var newAc = AppConf(ac.drivers, driverName);
-    _writeAppConf(newAc);
+    _writeAndNotify(newAc);
 
     return newAc;
   }

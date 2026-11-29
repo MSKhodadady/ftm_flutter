@@ -48,15 +48,15 @@ class DriverDatabase extends Driver {
 }
 
 class DriverSyncResult {
-  final AppConf appConf;
+  final AppConf? appConf;
   final DriverDatabase currentDriver;
-  final Iterable<String> dbItemsToBeRemoved;
-  final Iterable<File> filesToBeAddedToDb;
+  final Iterable<String>? dbItemsToBeRemoved;
+  final Iterable<File>? filesToBeAddedToDb;
 
   const DriverSyncResult({
     required this.currentDriver,
-    required this.dbItemsToBeRemoved,
-    required this.filesToBeAddedToDb,
-    required this.appConf,
+    this.dbItemsToBeRemoved,
+    this.filesToBeAddedToDb,
+    this.appConf,
   });
 }

@@ -94,7 +94,7 @@ class SelectFileViewModel extends ChangeNotifier {
     final d = await _driverRepo.getCurrentDriver();
 
     final status = await _driverRepo.checkAllFilesExists(
-      d.currentDriver,
+      d,
       _selectedFilesPath.map(
         (e) => FileTag(basename(e), [], e),
       ),

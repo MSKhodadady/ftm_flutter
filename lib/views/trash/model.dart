@@ -11,19 +11,11 @@ class TrashViewModel extends ChangeNotifier {
   List<FileTag>? _files;
   List<FileTag>? get files => _files;
 
-  DriverDatabase? _driverDatabase;
-
   List<FileTag> _selectedFiles = [];
   List<FileTag> get selectedFiles => _selectedFiles;
 
   Future<DriverDatabase> init() async {
-    if (_driverDatabase == null) {
-      final res = await _driverRepo.getCurrentDriver();
-      _driverDatabase = res.currentDriver;
-      return res.currentDriver;
-    } else {
-      return _driverDatabase!;
-    }
+    return await _driverRepo.getCurrentDriver();
   }
 
   Future<void> getFilesList() async {

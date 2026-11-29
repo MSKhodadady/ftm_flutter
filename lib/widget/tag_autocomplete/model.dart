@@ -10,6 +10,6 @@ class TagAutocompleteViewModel extends ChangeNotifier {
   Future<List<String>> getAllTags() async {
     final dd = await _driverRepo.getCurrentDriver();
 
-    return _driverRepo.getAllTags(dd.currentDriver);
+    return _driverRepo.getAllTags(dd);
   }
 }

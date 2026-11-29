@@ -9,14 +9,15 @@ import 'package:ftm_flutter/services/driver.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:ftm_flutter/models/file_tag.dart';
+import 'package:synchronized/synchronized.dart';
 import 'package:tuple/tuple.dart';
 
-class DriverRepo {
+class DriverRepo implements OnAppConfChange {
   final DriverService _driverService;
   final AppConfService _appConfService;
   final DriverDbService _dbService;
 
-  DriverRepo({
+  DriverRepo._raw({
     required DriverService driverService,
     required AppConfService appConfService,
     required DriverDbService dbService,
@@ -24,10 +25,37 @@ class DriverRepo {
         _appConfService = appConfService,
         _driverService = driverService;
 
-  Future<DriverSyncResult> getCurrentDriver() async {
-    //: read config from appConfService and initialize drivers
-    AppConf mc = await _appConfService.readAppConf();
+  factory DriverRepo({
+    required DriverService driverService,
+    required AppConfService appConfService,
+    required DriverDbService dbService,
+  }) {
+    var item = DriverRepo._raw(
+      driverService: driverService,
+      appConfService: appConfService,
+      dbService: dbService,
+    );
+    appConfService.subscribeToChanges(item);
 
+    return item;
+  }
+
+  DriverDatabase? _currentDriver;
+  final _lockCurrentDriver = Lock();
+
+  @override
+  Future<void> onAppChange(AppConf ac) async {
+    if (_currentDriver != null) {
+      _currentDriver?.db.close();
+      _currentDriver = null;
+    }
+
+    final dr = await _initCurrentDriver(ac);
+
+    _currentDriver = dr;
+  }
+
+  Future<DriverDatabase> _initCurrentDriver(AppConf mc) async {
     //: init current driver from driverService
     final cd = mc.drivers.where((e) => e.name == mc.currentDriver).firstOrNull;
     assert(cd != null,
@@ -58,7 +86,37 @@ class DriverRepo {
 
     final currentDriverDB = await _dbService.initDB(dbPath);
 
-    //: FIXME: sync not needed!
+    final dd = DriverDatabase(
+      name: currentDriver.name,
+      path: currentDriver.path,
+      type: currentDriver.type,
+      db: currentDriverDB,
+    );
+
+    return dd;
+  }
+
+  Future<DriverDatabase> getCurrentDriver() async {
+    return _lockCurrentDriver.synchronized(() async {
+      if (_currentDriver == null) {
+        _appConfService.unsubscribe(this);
+
+        var mc = await _appConfService.readAppConf();
+
+        _appConfService.subscribeToChanges(this);
+
+        var cd = await _initCurrentDriver(mc);
+
+        _currentDriver = cd;
+      }
+
+      return _currentDriver!;
+    });
+  }
+
+  //: TODO: use it
+  Future<DriverSyncResult> fullSync(
+      Driver currentDriver, Database currentDriverDB) async {
     //: check db -> files sync
     final dbItemsToBeRemoved =
         await _checkSyncDbToFiles(currentDriver, currentDriverDB);
@@ -75,7 +133,6 @@ class DriverRepo {
       ),
       dbItemsToBeRemoved: dbItemsToBeRemoved,
       filesToBeAddedToDb: filesToBeAddedToDb,
-      appConf: mc,
     );
   }
 
