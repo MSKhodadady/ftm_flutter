@@ -84,7 +84,7 @@ class DriverRepo implements OnAppConfChange {
 
     final dbPath = p.join(dataDir.path, mainDbFileName);
 
-    final currentDriverDB = await _dbService.initDB(dbPath);
+    final currentDriverDB = _dbService.initDB(dbPath);
 
     final dd = DriverDatabase(
       name: currentDriver.name,
@@ -139,7 +139,7 @@ class DriverRepo implements OnAppConfChange {
   Future<Iterable<String>> _checkSyncDbToFiles(
       Driver driver, Database db) async {
     final files = await _driverService.getAllFiles(driver);
-    final dbFiles = await _dbService.getAllItems(db);
+    final dbFiles = _dbService.getAllItems(db);
 
     final dbItemsToBeRemoved = dbFiles
         .where((dbFile) => !files.any((e) => p.basename(e.path) == dbFile));
@@ -166,7 +166,7 @@ class DriverRepo implements OnAppConfChange {
     for (var file in filesToBeAddedToDb) {
       final ft = FileTag(p.basename(file.path), [], file.path);
 
-      await _dbService.insertFT(ft, db);
+      _dbService.insertFT(ft, db);
     }
     return Future.value(filesToBeAddedToDb);
   }
@@ -178,7 +178,7 @@ class DriverRepo implements OnAppConfChange {
     List<String> excludeTags = const [],
   }) async {
     final db = dd.db;
-    final res = await _dbService.getFiles(
+    final res = _dbService.getFiles(
         db: db, excludeTags: excludeTags, includeTags: includeTags);
 
     return res.map((e) => FileTag.fromMap(e, dd.path)).toList();
@@ -186,7 +186,7 @@ class DriverRepo implements OnAppConfChange {
 
   Future<void> changeFileTags(
       Database db, FileTag ft, List<String> tags) async {
-    await _dbService.changeFileTags(db, ft, tags);
+    _dbService.changeFileTags(db, ft, tags);
   }
 
   Future<bool> fileExists(DriverDatabase dd, String fileName) async {
@@ -218,7 +218,7 @@ class DriverRepo implements OnAppConfChange {
       DriverDatabase dd, Iterable<FileTag> selectedFiles) async {
     var futures = selectedFiles.map((ft) async {
       await _driverService.moveFileToDriver(dd.path, ft);
-      await _dbService.insertFileTagDb(dd.db, ft);
+      _dbService.insertFileTagDb(dd.db, ft);
     });
 
     await Future.wait(futures);
@@ -243,12 +243,12 @@ class DriverRepo implements OnAppConfChange {
   }
 
   Future<void> deleteFile(DriverDatabase dd, FileTag e) async {
-    await _dbService.delete(dd.db, e);
+    _dbService.delete(dd.db, e);
     await _driverService.deleteFile(dd, e);
   }
 
   Future<void> restoreFile(DriverDatabase dd, FileTag fileTag) async {
-    await _dbService.changeFileTags(
+    _dbService.changeFileTags(
       dd.db,
       fileTag,
       fileTag.tags
@@ -259,7 +259,7 @@ class DriverRepo implements OnAppConfChange {
     );
   }
 
-  Future<List<String>> getAllTags(DriverDatabase dd) {
+  Future<List<String>> getAllTags(DriverDatabase dd) async {
     return _dbService.getAllTags(dd.db);
   }
 }
