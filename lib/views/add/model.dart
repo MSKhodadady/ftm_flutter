@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ftm_flutter/models/selected_files_state.dart';
 import 'package:ftm_flutter/models/file_tag.dart';
@@ -41,9 +42,18 @@ class AddViewModel extends ChangeNotifier {
 
   void changeSelectedFile(FileTag oldFT, FileTag newFT) {
     selectedFilesState.changeFile(oldFT, newFT);
+
+    notifyListeners();
   }
 
   void removeSelectedFile(FileTag e) {
     selectedFilesState.remove(e);
+
+    notifyListeners();
+  }
+
+  void addSelectedFile(List<PlatformFile> result) {
+    selectedFilesState.addFilePick(result);
+    notifyListeners();
   }
 }

@@ -1,3 +1,5 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:ftm_flutter/util/io.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ftm_flutter/icon/zicon_outline_icons.dart';
 import 'package:ftm_flutter/views/add/model.dart';
@@ -86,8 +88,13 @@ class AddPage extends StatelessWidget {
                 style: ButtonStyle(
                     side: WidgetStateProperty.all(BorderSide(
                         color: Theme.of(context).colorScheme.secondary))),
-                onPressed: () {
-                  Navigator.pushNamed(context, '/select-files');
+                onPressed: () async {
+                  if (isDesktop()) {
+                    var result = await FilePicker.pickFiles();
+                    vm.addSelectedFile(result);
+                  } else {
+                    Navigator.pushNamed(context, '/select-files');
+                  }
                 },
                 child: Text(
                   "Add more Files ...",
