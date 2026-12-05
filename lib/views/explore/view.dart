@@ -8,25 +8,32 @@ import 'package:ftm_flutter/widget/tag_autocomplete/tag_autocomplete.dart';
 import 'package:ftm_flutter/widget/yes_no_dialog.dart';
 import 'package:provider/provider.dart';
 
-class ExploreView extends StatelessWidget {
+class ExploreView extends StatefulWidget {
   const ExploreView({super.key});
+
+  @override
+  State<ExploreView> createState() => _ExploreViewState();
+}
+
+class _ExploreViewState extends State<ExploreView> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final vm = context.read<ExploreViewModel>();
+      vm.refresh();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ExploreViewModel>();
-    void fullRefresh() {
-      vm.fullRefresh();
-    }
-
-    if (!vm.integrityChecked) {
-      fullRefresh();
-      vm.integrityChecked = true;
-    }
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          fullRefresh();
+          vm.refresh();
         },
         mini: true,
         child: const Icon(Icons.refresh),

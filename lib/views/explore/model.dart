@@ -6,9 +6,7 @@ import 'package:ftm_flutter/models/file_tag.dart';
 
 class ExploreViewModel extends ChangeNotifier {
   DriverRepo driverRepo;
-  ExploreViewModel({
-    required this.driverRepo,
-  });
+  ExploreViewModel({required this.driverRepo});
 
   bool integrityChecked = false;
 
@@ -37,7 +35,7 @@ class ExploreViewModel extends ChangeNotifier {
   }
 
   //: TODO: redundant
-  Future<void> fullRefresh() async {
+  Future<void> refresh() async {
     getFilesList();
   }
 
@@ -59,13 +57,9 @@ class ExploreViewModel extends ChangeNotifier {
 
       //: TODO: do like Promise.all in Js
       for (var e in _selectedFiles) {
-        await driverRepo.changeFileTags(
-          dd.db,
-          e,
-          [
-            ...{...e.tags, ...newTags}
-          ],
-        );
+        await driverRepo.changeFileTags(dd.db, e, [
+          ...{...e.tags, ...newTags},
+        ]);
       }
 
       _selectedFiles = [];
@@ -79,11 +73,7 @@ class ExploreViewModel extends ChangeNotifier {
 
     //: TODO: do like Promise.all in Js
     for (var e in _selectedFiles) {
-      await driverRepo.changeFileTags(
-        dd.db,
-        e,
-        [...e.tags, FileTag.trashTag],
-      );
+      await driverRepo.changeFileTags(dd.db, e, [...e.tags, FileTag.trashTag]);
     }
 
     _selectedFiles = [];
@@ -115,8 +105,9 @@ class ExploreViewModel extends ChangeNotifier {
     if (isAdded != null && isAdded) {
       _selectedFiles = [..._selectedFiles, e];
     } else {
-      _selectedFiles =
-          _selectedFiles.where((element) => !element.equals(e)).toList();
+      _selectedFiles = _selectedFiles
+          .where((element) => !element.equals(e))
+          .toList();
     }
 
     notifyListeners();
