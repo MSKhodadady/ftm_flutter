@@ -5,8 +5,7 @@ import 'package:ftm_flutter/models/driver.dart';
 
 class DriversViewModel extends ChangeNotifier {
   final AppConfRepo _appConfRepo;
-  DriversViewModel({required AppConfRepo appConfRepo})
-      : _appConfRepo = appConfRepo;
+  DriversViewModel({required this._appConfRepo});
 
   AppConf? _appConf;
 

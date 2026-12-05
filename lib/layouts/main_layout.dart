@@ -6,35 +6,24 @@ import 'package:ftm_flutter/util/io.dart';
 import 'package:provider/provider.dart';
 
 class MainLayoutWrapper extends StatelessWidget {
-  const MainLayoutWrapper(
-      {super.key, required this.selectedIndex, required this.child});
+  const MainLayoutWrapper({
+    super.key,
+    required this.selectedIndex,
+    required this.child,
+  });
 
   final int selectedIndex;
   final Widget child;
 
   final destinations = const [
-    NavigationDestination(
-      icon: Icon(ZiconOutline.search),
-      label: "Explore",
-    ),
-    NavigationDestination(
-      icon: Icon(ZiconOutline.plus_2),
-      label: "Import",
-    ),
-    NavigationDestination(
-      icon: Icon(ZiconOutline.trash),
-      label: "Trash",
-    ),
-    NavigationDestination(
-      icon: Icon(ZiconOutline.up_1),
-      label: "More",
-    )
+    NavigationDestination(icon: Icon(ZiconOutline.search), label: "Explore"),
+    NavigationDestination(icon: Icon(ZiconOutline.plus_2), label: "Import"),
+    NavigationDestination(icon: Icon(ZiconOutline.trash), label: "Trash"),
+    NavigationDestination(icon: Icon(ZiconOutline.up_1), label: "More"),
   ];
 
   @override
   Widget build(BuildContext context) {
-    var selectedFilesState = context.read<SelectedFilesState>();
-
     return Scaffold(
       //: find body
       body: child,
@@ -49,6 +38,8 @@ class MainLayoutWrapper extends StatelessWidget {
               Navigator.pushNamed(context, '/explore');
               break;
             case 1: //: add page
+              var selectedFilesState = context.read<SelectedFilesState>();
+
               selectedFilesState.clear();
 
               if (isDesktop()) {
@@ -82,7 +73,7 @@ class MainLayoutWrapper extends StatelessWidget {
 
                           Navigator.pushNamed(context, '/drivers');
                         },
-                      )
+                      ),
                     ],
                   ),
                 ),

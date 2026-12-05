@@ -6,7 +6,7 @@ import 'package:ftm_flutter/repos/driver.dart';
 class TrashViewModel extends ChangeNotifier {
   final DriverRepo _driverRepo;
 
-  TrashViewModel({required DriverRepo driverRepo}) : _driverRepo = driverRepo;
+  TrashViewModel({required this._driverRepo});
 
   List<FileTag>? _files;
   List<FileTag>? get files => _files;
@@ -64,8 +64,9 @@ class TrashViewModel extends ChangeNotifier {
     if (isAdded != null && isAdded) {
       _selectedFiles.add(e);
     } else {
-      _selectedFiles =
-          selectedFiles.where((element) => !element.equals(e)).toList();
+      _selectedFiles = selectedFiles
+          .where((element) => !element.equals(e))
+          .toList();
     }
 
     notifyListeners();

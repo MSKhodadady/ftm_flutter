@@ -8,7 +8,12 @@ class AddViewModel extends ChangeNotifier {
   SelectedFilesState selectedFilesState;
   DriverRepo driverRepo;
 
-  AddViewModel({required this.selectedFilesState, required this.driverRepo});
+  AddViewModel({
+    required this.selectedFilesState,
+    required this.driverRepo,
+  }) : super() {
+    selectedFilesState.addListener(notifyListeners);
+  }
 
   List<String> _chosenTags = [];
   List<String> get chosenTags => _chosenTags;
@@ -42,18 +47,19 @@ class AddViewModel extends ChangeNotifier {
 
   void changeSelectedFile(FileTag oldFT, FileTag newFT) {
     selectedFilesState.changeFile(oldFT, newFT);
-
-    notifyListeners();
   }
 
   void removeSelectedFile(FileTag e) {
     selectedFilesState.remove(e);
-
-    notifyListeners();
   }
 
   void addSelectedFile(List<PlatformFile> result) {
     selectedFilesState.addFilePick(result);
-    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    selectedFilesState.removeListener(notifyListeners);
+    super.dispose();
   }
 }

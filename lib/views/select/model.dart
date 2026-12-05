@@ -12,10 +12,11 @@ class SelectFileViewModel extends ChangeNotifier {
   final DriverRepo _driverRepo;
 
   SelectFileViewModel({
-    required SelectedFilesState selectedFilesState,
-    required DriverRepo driverRepo,
-  })  : _driverRepo = driverRepo,
-        _selectedFilesState = selectedFilesState;
+    required this._selectedFilesState,
+    required this._driverRepo,
+  }) : super() {
+    _selectedFilesState.addListener(notifyListeners);
+  }
 
   String getHomePath() {
     return io.getHomePath();
@@ -37,27 +38,24 @@ class SelectFileViewModel extends ChangeNotifier {
     if (_filesListCache == null || _filesListCache?.item1 != currentPath) {
       Directory d = Directory(currentPath);
 
-      var fl = d
-          .listSync()
-          .where((element) => !basename(element.path).startsWith('.'));
+      var fl = d.listSync().where(
+        (element) => !basename(element.path).startsWith('.'),
+      );
 
       //: TODO: filter every path that contains a driver
       var filesList = fl.toList();
       //: soft by name
       filesList.sort(((a, b) => a.path.compareTo(b.path)));
 
-      var fileDirSeparated =
-          filesList.fold<Tuple2<List<Directory>, List<File>>>(
-        Tuple2([], []),
-        (acc, i) {
-          if (i is File) {
-            acc.item2.add(i);
-          } else if (i is Directory) {
-            acc.item1.add(i);
-          }
-          return acc;
-        },
-      );
+      var fileDirSeparated = filesList
+          .fold<Tuple2<List<Directory>, List<File>>>(Tuple2([], []), (acc, i) {
+            if (i is File) {
+              acc.item2.add(i);
+            } else if (i is Directory) {
+              acc.item1.add(i);
+            }
+            return acc;
+          });
 
       filesList = [...fileDirSeparated.item1, ...fileDirSeparated.item2];
 
@@ -76,9 +74,7 @@ class SelectFileViewModel extends ChangeNotifier {
 
   void removeFromSelectedFiles(String f) {
     _selectedFilesPath = _selectedFilesPath
-        .where(
-          (element) => element != f,
-        )
+        .where((element) => element != f)
         .toList();
 
     if (_selectedFilesPath.isEmpty) {
@@ -95,9 +91,7 @@ class SelectFileViewModel extends ChangeNotifier {
 
     final status = await _driverRepo.checkAllFilesExists(
       d,
-      _selectedFilesPath.map(
-        (e) => FileTag(basename(e), [], e),
-      ),
+      _selectedFilesPath.map((e) => FileTag(basename(e), [], e)),
     );
 
     _selectedFilesState.selectedFiles = status.notExists.toList();

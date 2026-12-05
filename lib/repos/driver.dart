@@ -18,12 +18,10 @@ class DriverRepo implements OnAppConfChange {
   final DriverDbService _dbService;
 
   DriverRepo._raw({
-    required DriverService driverService,
-    required AppConfService appConfService,
-    required DriverDbService dbService,
-  })  : _dbService = dbService,
-        _appConfService = appConfService,
-        _driverService = driverService;
+    required this._driverService,
+    required this._appConfService,
+    required this._dbService,
+  });
 
   factory DriverRepo({
     required DriverService driverService,
@@ -58,8 +56,10 @@ class DriverRepo implements OnAppConfChange {
   Future<DriverDatabase> _initCurrentDriver(AppConf mc) async {
     //: init current driver from driverService
     final cd = mc.drivers.where((e) => e.name == mc.currentDriver).firstOrNull;
-    assert(cd != null,
-        'current driver must not be null and must be in the drivers list');
+    assert(
+      cd != null,
+      'current driver must not be null and must be in the drivers list',
+    );
     Driver currentDriver = cd!;
 
     final dir = Directory(currentDriver.path);
@@ -116,13 +116,19 @@ class DriverRepo implements OnAppConfChange {
 
   //: TODO: use it
   Future<DriverSyncResult> fullSync(
-      Driver currentDriver, Database currentDriverDB) async {
+    Driver currentDriver,
+    Database currentDriverDB,
+  ) async {
     //: check db -> files sync
-    final dbItemsToBeRemoved =
-        await _checkSyncDbToFiles(currentDriver, currentDriverDB);
+    final dbItemsToBeRemoved = await _checkSyncDbToFiles(
+      currentDriver,
+      currentDriverDB,
+    );
     //: check files -> db sync
-    final filesToBeAddedToDb =
-        await _checkSyncFilesToDb(currentDriver, currentDriverDB);
+    final filesToBeAddedToDb = await _checkSyncFilesToDb(
+      currentDriver,
+      currentDriverDB,
+    );
 
     return DriverSyncResult(
       currentDriver: DriverDatabase(
@@ -137,12 +143,15 @@ class DriverRepo implements OnAppConfChange {
   }
 
   Future<Iterable<String>> _checkSyncDbToFiles(
-      Driver driver, Database db) async {
+    Driver driver,
+    Database db,
+  ) async {
     final files = await _driverService.getAllFiles(driver);
     final dbFiles = _dbService.getAllItems(db);
 
-    final dbItemsToBeRemoved = dbFiles
-        .where((dbFile) => !files.any((e) => p.basename(e.path) == dbFile));
+    final dbItemsToBeRemoved = dbFiles.where(
+      (dbFile) => !files.any((e) => p.basename(e.path) == dbFile),
+    );
 
     for (var e in dbItemsToBeRemoved) {
       _dbService.deleteFileTag(e, db);
@@ -179,13 +188,19 @@ class DriverRepo implements OnAppConfChange {
   }) async {
     final db = dd.db;
     final res = _dbService.getFiles(
-        db: db, excludeTags: excludeTags, includeTags: includeTags);
+      db: db,
+      excludeTags: excludeTags,
+      includeTags: includeTags,
+    );
 
     return res.map((e) => FileTag.fromMap(e, dd.path)).toList();
   }
 
   Future<void> changeFileTags(
-      Database db, FileTag ft, List<String> tags) async {
+    Database db,
+    FileTag ft,
+    List<String> tags,
+  ) async {
     _dbService.changeFileTags(db, ft, tags);
   }
 
@@ -215,7 +230,9 @@ class DriverRepo implements OnAppConfChange {
   }
 
   Future<void> insertFileTags(
-      DriverDatabase dd, Iterable<FileTag> selectedFiles) async {
+    DriverDatabase dd,
+    Iterable<FileTag> selectedFiles,
+  ) async {
     var futures = selectedFiles.map((ft) async {
       await _driverService.moveFileToDriver(dd.path, ft);
       _dbService.insertFileTagDb(dd.db, ft);
@@ -251,11 +268,7 @@ class DriverRepo implements OnAppConfChange {
     _dbService.changeFileTags(
       dd.db,
       fileTag,
-      fileTag.tags
-          .where(
-            (element) => element != FileTag.trashTag,
-          )
-          .toList(),
+      fileTag.tags.where((element) => element != FileTag.trashTag).toList(),
     );
   }
 
@@ -268,10 +281,11 @@ class CannotCreateDriverDirException implements Exception {
   final String message;
   final Driver driver;
   final Object innerException;
-  CannotCreateDriverDirException(
-      {required this.driver,
-      required this.message,
-      required this.innerException});
+  CannotCreateDriverDirException({
+    required this.driver,
+    required this.message,
+    required this.innerException,
+  });
 
   @override
   String toString() =>
