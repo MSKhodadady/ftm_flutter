@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:ftm_flutter/models/driver.dart';
 import 'package:ftm_flutter/models/file_tag.dart';
 import 'package:ftm_flutter/repos/driver.dart';
+import 'package:synchronized/synchronized.dart';
 
 class TrashViewModel extends ChangeNotifier {
   final DriverRepo _driverRepo;
@@ -18,6 +19,8 @@ class TrashViewModel extends ChangeNotifier {
     return await _driverRepo.getCurrentDriver();
   }
 
+  final lock = Lock();
+
   Future<void> getFilesList() async {
     var dd = await init();
 
@@ -30,34 +33,38 @@ class TrashViewModel extends ChangeNotifier {
   }
 
   Future<void> deleteAllOrSelectedFiles() async {
-    var dd = await init();
+    lock.synchronized(() async {
+      var dd = await init();
 
-    if (selectedFiles.isEmpty && _files != null) {
-      var futures = _files!.map((e) => _driverRepo.deleteFile(dd, e));
-      await Future.wait(futures);
-    } else {
-      var futures = selectedFiles.map((e) => _driverRepo.deleteFile(dd, e));
-      await Future.wait(futures);
-    }
+      if (selectedFiles.isEmpty && _files != null) {
+        var futures = _files!.map((e) => _driverRepo.deleteFile(dd, e));
+        await Future.wait(futures);
+      } else {
+        var futures = selectedFiles.map((e) => _driverRepo.deleteFile(dd, e));
+        await Future.wait(futures);
+      }
 
-    _selectedFiles = [];
+      _selectedFiles = [];
 
-    await getFilesList();
+      await getFilesList();
+    });
   }
 
   Future<void> restoreAllOrSelected() async {
-    var dd = await init();
+    lock.synchronized(() async {
+      var dd = await init();
 
-    if (selectedFiles.isEmpty && _files != null) {
-      var futures = _files!.map((e) => _driverRepo.restoreFile(dd, e));
-      await Future.wait(futures);
-    } else {
-      var futures = selectedFiles.map((e) => _driverRepo.restoreFile(dd, e));
-      await Future.wait(futures);
-    }
+      if (selectedFiles.isEmpty && _files != null) {
+        var futures = _files!.map((e) => _driverRepo.restoreFile(dd, e));
+        await Future.wait(futures);
+      } else {
+        var futures = selectedFiles.map((e) => _driverRepo.restoreFile(dd, e));
+        await Future.wait(futures);
+      }
 
-    _selectedFiles = [];
-    getFilesList();
+      _selectedFiles = [];
+      getFilesList();
+    });
   }
 
   void addRemoveSelectedFile(bool? isAdded, FileTag e) {
@@ -73,16 +80,20 @@ class TrashViewModel extends ChangeNotifier {
   }
 
   Future<void> deleteFileTag(FileTag e) async {
-    var dd = await init();
-    await _driverRepo.deleteFile(dd, e);
+    lock.synchronized(() async {
+      var dd = await init();
+      await _driverRepo.deleteFile(dd, e);
 
-    await getFilesList();
+      await getFilesList();
+    });
   }
 
   Future<void> restoreFileTag(FileTag e) async {
-    var dd = await init();
-    await _driverRepo.restoreFile(dd, e);
+    lock.synchronized(() async {
+      var dd = await init();
+      await _driverRepo.restoreFile(dd, e);
 
-    await getFilesList();
+      await getFilesList();
+    });
   }
 }

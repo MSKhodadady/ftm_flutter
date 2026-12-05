@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ftm_flutter/icon/zicon_outline_icons.dart';
 import 'package:ftm_flutter/views/explore/model.dart';
 import 'package:ftm_flutter/widget/add_tag_files.dart';
@@ -9,7 +8,7 @@ import 'package:ftm_flutter/widget/tag_autocomplete/tag_autocomplete.dart';
 import 'package:ftm_flutter/widget/yes_no_dialog.dart';
 import 'package:provider/provider.dart';
 
-class ExploreView extends HookWidget {
+class ExploreView extends StatelessWidget {
   const ExploreView({super.key});
 
   @override
@@ -41,10 +40,11 @@ class ExploreView extends HookWidget {
                 child: Row(
                   children: [
                     TextButton(
-                        onPressed: () => vm.selectDeselectAll(),
-                        child: Text(
-                          vm.allSelected ? "Select All" : "Deselect All",
-                        )),
+                      onPressed: () => vm.selectDeselectAll(),
+                      child: Text(
+                        vm.allSelected ? "Select All" : "Deselect All",
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -73,7 +73,7 @@ class ExploreView extends HookWidget {
                     }
                   },
                   child: const Text("Trash"),
-                )
+                ),
               ],
             ),
       body: ListView(
@@ -104,7 +104,8 @@ class ExploreView extends HookWidget {
                         child: Chip(
                           label: Text(e),
                           color: WidgetStatePropertyAll(
-                              Theme.of(context).colorScheme.secondary),
+                            Theme.of(context).colorScheme.secondary,
+                          ),
                           side: const BorderSide(color: Colors.transparent),
                           onDeleted: () {
                             vm.removeTag(e);
@@ -132,24 +133,26 @@ class ExploreView extends HookWidget {
                                 icon: const Icon(ZiconOutline.pen),
                                 onPressed: () async {
                                   var k = await showDialog<ActionResult>(
-                                      context: context,
-                                      builder: (context) {
-                                        return EditFileTag(
-                                          oldFileTag: e,
-                                          isImport: false,
-                                        );
-                                      });
+                                    context: context,
+                                    builder: (context) {
+                                      return EditFileTag(
+                                        oldFileTag: e,
+                                        isImport: false,
+                                      );
+                                    },
+                                  );
 
                                   if (k is Changed) {
                                     await vm.changeTagsOfFile(e, k.newFileTag);
                                   }
                                 },
-                              )
+                              ),
                             ],
                             isSelected: vm.selectedFiles.isEmpty
                                 ? null
-                                : vm.selectedFiles
-                                    .any((element) => element.equals(e)),
+                                : vm.selectedFiles.any(
+                                    (element) => element.equals(e),
+                                  ),
                             onSelect: (isAdded) => vm.onSelectFile(isAdded, e),
                           ),
                         )

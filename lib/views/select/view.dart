@@ -1,26 +1,21 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:ftm_flutter/icon/zicon_outline_icons.dart';
 import 'package:ftm_flutter/views/select/model.dart';
 import 'package:ftm_flutter/widget/file_leading.dart';
 import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 
-class SelectFileView extends HookWidget {
-  const SelectFileView({
-    super.key,
-  });
+class SelectFileView extends StatelessWidget {
+  const SelectFileView({super.key});
 
   Future<void> doneSelection(BuildContext context) async {
     final vm = context.read<SelectFileViewModel>();
 
     if (vm.selectedFilesPath.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("no file selected"),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("no file selected")));
 
       return;
     }
@@ -58,16 +53,13 @@ class SelectFileView extends HookWidget {
         ),
       ),
       body: ListView.builder(
-          itemCount: vm.filesList.length,
-          itemBuilder: ((context, index) {
-            var fp = vm.filesList[index].path;
+        itemCount: vm.filesList.length,
+        itemBuilder: ((context, index) {
+          var fp = vm.filesList[index].path;
 
-            return Card(
-                child: ListTile(
-              leading: SizedBox(
-                width: 100,
-                child: FileLeading(filePath: fp),
-              ),
+          return Card(
+            child: ListTile(
+              leading: SizedBox(width: 100, child: FileLeading(filePath: fp)),
               trailing: vm.multipleSelect && isFile(fp)
                   ? Checkbox(
                       value: vm.selectedFilesPath.contains(fp),
@@ -105,24 +97,21 @@ class SelectFileView extends HookWidget {
                   vm.switchMultipleSelect(index);
                 }
               },
-            ));
-          })),
+            ),
+          );
+        }),
+      ),
     );
   }
 
-  List<Widget> appBarActions(
-    BuildContext context,
-    SelectFileViewModel vm,
-  ) {
+  List<Widget> appBarActions(BuildContext context, SelectFileViewModel vm) {
     List<Widget> res = [];
 
     if (vm.multipleSelect) {
       res.addAll([
         TextButton(
           onPressed: () => vm.selectAll(),
-          child: Text(
-            vm.allFilesSelected ? "UnSelect All" : "Select All",
-          ),
+          child: Text(vm.allFilesSelected ? "UnSelect All" : "Select All"),
         ),
         TextButton(
           onPressed: () {
@@ -134,12 +123,9 @@ class SelectFileView extends HookWidget {
     }
 
     if (!(vm.multipleSelect || vm.currentPath == vm.getHomePath())) {
-      res.add(TextButton(
-        onPressed: () => vm.goUp(),
-        child: const Text(
-          "Go Up",
-        ),
-      ));
+      res.add(
+        TextButton(onPressed: () => vm.goUp(), child: const Text("Go Up")),
+      );
     }
 
     return res;
