@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ftm_flutter/views/select/model.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:ftm_flutter/repos/app_conf.dart';
 import 'package:ftm_flutter/widget/tag_autocomplete/model.dart';
@@ -9,7 +10,6 @@ import 'package:ftm_flutter/views/add/model.dart';
 import 'package:ftm_flutter/views/add/view.dart';
 import 'package:ftm_flutter/views/drivers/model.dart';
 import 'package:ftm_flutter/views/drivers/view.dart';
-import 'package:ftm_flutter/views/select/model.dart';
 import 'package:ftm_flutter/views/select/view.dart';
 import 'package:ftm_flutter/views/trash/model.dart';
 import 'package:ftm_flutter/views/trash/view.dart';
@@ -91,29 +91,6 @@ void main() async {
       // VIEW MODELS ----------------------------------------------------------
       //
       ChangeNotifierProvider(
-        create: (context) => ExploreViewModel(
-          driverRepo: context.read(),
-        ),
-      ),
-      ChangeNotifierProvider(
-        create: (context) => AddViewModel(
-          selectedFilesState: context.read(),
-          driverRepo: context.read(),
-        ),
-      ),
-      ChangeNotifierProvider(
-        create: (context) => SelectFileViewModel(
-          selectedFilesState: context.read(),
-          driverRepo: context.read(),
-        ),
-      ),
-      ChangeNotifierProvider(
-        create: (context) => TrashViewModel(driverRepo: context.read()),
-      ),
-      ChangeNotifierProvider(
-        create: (context) => DriversViewModel(appConfRepo: context.read()),
-      ),
-      ChangeNotifierProvider(
         create: (context) => TagAutocompleteViewModel(
           driverRepo: context.read(),
         ),
@@ -172,15 +149,36 @@ class RouteResolver {
   Widget buildRoute(BuildContext context) {
     switch (currentPath) {
       case '/explore':
-        return ExploreView(exploreViewModel: context.read());
+        return ChangeNotifierProvider(
+          create: (context) => ExploreViewModel(driverRepo: context.read()),
+          child: ExploreView(),
+        );
       case '/add':
-        return AddPage(addViewModel: context.read());
+        return ChangeNotifierProvider(
+          create: (context) => AddViewModel(
+            selectedFilesState: context.read(),
+            driverRepo: context.read(),
+          ),
+          child: AddPage(),
+        );
       case '/trash':
-        return TrashView(vm: context.read());
+        return ChangeNotifierProvider(
+          create: (context) => TrashViewModel(driverRepo: context.read()),
+          child: TrashView(),
+        );
       case '/drivers':
-        return DriversView(vm: context.read());
+        return ChangeNotifierProvider(
+          create: (context) => DriversViewModel(appConfRepo: context.read()),
+          child: DriversView(),
+        );
       case '/select-files':
-        return SelectFileView(vm: context.read());
+        return ChangeNotifierProvider(
+          create: (context) => SelectFileViewModel(
+            driverRepo: context.read(),
+            selectedFilesState: context.read(),
+          ),
+          child: SelectFileView(),
+        );
       default:
         return Container();
     }
@@ -204,8 +202,12 @@ class RouteResolver {
   MaterialPageRoute build(BuildContext context) {
     if (currentPath == '/select-files') {
       return MaterialPageRoute(
-        builder: (context) => SelectFileView(
-          vm: context.read(),
+        builder: (context) => ChangeNotifierProvider(
+          create: (context) => SelectFileViewModel(
+            driverRepo: context.read(),
+            selectedFilesState: context.read(),
+          ),
+          child: SelectFileView(),
         ),
       );
     }

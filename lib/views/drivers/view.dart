@@ -6,13 +6,11 @@ import 'package:ftm_flutter/icon/zicon_outline_icons.dart';
 import 'package:ftm_flutter/models/driver.dart';
 import 'package:ftm_flutter/util/io.dart';
 import 'package:ftm_flutter/views/drivers/model.dart';
+import 'package:provider/provider.dart';
 
 class DriversView extends StatefulWidget {
-  final DriversViewModel vm;
-
   const DriversView({
     super.key,
-    required this.vm,
   });
 
   @override
@@ -20,8 +18,6 @@ class DriversView extends StatefulWidget {
 }
 
 class _DriversViewState extends State<DriversView> {
-  DriversViewModel get vm => widget.vm;
-
   @override
   void initState() {
     super.initState();
@@ -29,6 +25,7 @@ class _DriversViewState extends State<DriversView> {
   }
 
   Future<void> _loadAppConf() async {
+    final vm = context.read<DriversViewModel>();
     try {
       await vm.getAppConf();
     } catch (error, stackTrace) {
@@ -40,6 +37,7 @@ class _DriversViewState extends State<DriversView> {
 
   void onSetCurrent(Driver e) async {
     try {
+      final vm = context.read<DriversViewModel>();
       vm.setCurrentDriver(e);
     } on DriverNotFoundException {
       // FIXME:
@@ -48,97 +46,95 @@ class _DriversViewState extends State<DriversView> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, child) => Scaffold(
-        appBar: AppBar(
-          title: const Text("Drivers"),
-          actions: [
-            Container(
-              margin: const EdgeInsets.only(right: 30),
-              child: IconButton(
-                onPressed: () {
-                  showDialog<Driver>(
-                    context: context,
-                    builder: (context) => CreateDriver((p0) {
-                      try {
-                        vm.onAddDriver(p0);
-                      } on DriverExistsException {
-                        // FIXME:
-                      }
-                    }),
-                  );
-                },
-                icon: const Icon(ZiconOutline.plus),
-              ),
-            )
-          ],
-        ),
-        body: Container(
-          padding: const EdgeInsets.all(5),
-          child: vm.drivers == null
-              ? Text("loading")
-              : ListView(
-                  children: vm.drivers!
-                      .map(
-                        (e) => ListTile(
-                            title: Text(e.name),
-                            subtitle: Text(e.path),
-                            leading: e.name == vm.currentDriver
-                                ? const Icon(
-                                    ZiconOutline.check,
-                                    color: Colors.green,
-                                  )
-                                : const Icon(
-                                    Icons.circle_outlined,
-                                    color: Colors.white,
-                                  ),
-                            trailing: MenuAnchor(
-                              menuChildren: [
-                                if (e.name != vm.currentDriver)
-                                  MenuItemButton(
-                                    leadingIcon: const Icon(Icons.check),
-                                    child: const Text("set current"),
-                                    onPressed: () => onSetCurrent(e),
-                                  ),
+    final vm = context.watch<DriversViewModel>();
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Drivers"),
+        actions: [
+          Container(
+            margin: const EdgeInsets.only(right: 30),
+            child: IconButton(
+              onPressed: () {
+                showDialog<Driver>(
+                  context: context,
+                  builder: (context) => CreateDriver((p0) {
+                    try {
+                      vm.onAddDriver(p0);
+                    } on DriverExistsException {
+                      // FIXME:
+                    }
+                  }),
+                );
+              },
+              icon: const Icon(ZiconOutline.plus),
+            ),
+          )
+        ],
+      ),
+      body: Container(
+        padding: const EdgeInsets.all(5),
+        child: vm.drivers == null
+            ? Text("loading")
+            : ListView(
+                children: vm.drivers!
+                    .map(
+                      (e) => ListTile(
+                          title: Text(e.name),
+                          subtitle: Text(e.path),
+                          leading: e.name == vm.currentDriver
+                              ? const Icon(
+                                  ZiconOutline.check,
+                                  color: Colors.green,
+                                )
+                              : const Icon(
+                                  Icons.circle_outlined,
+                                  color: Colors.white,
+                                ),
+                          trailing: MenuAnchor(
+                            menuChildren: [
+                              if (e.name != vm.currentDriver)
                                 MenuItemButton(
-                                  leadingIcon: const Icon(ZiconOutline.pen),
-                                  child: const Text("change name"),
-                                  onPressed: () {
-                                    // renameDriver(e.name, newName)
+                                  leadingIcon: const Icon(Icons.check),
+                                  child: const Text("set current"),
+                                  onPressed: () => onSetCurrent(e),
+                                ),
+                              MenuItemButton(
+                                leadingIcon: const Icon(ZiconOutline.pen),
+                                child: const Text("change name"),
+                                onPressed: () {
+                                  // renameDriver(e.name, newName)
 
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) => RenameDriver(
-                                        oldName: e.name,
-                                        onRename: (newName) {
-                                          vm.renameDriver(e, newName);
-                                          Navigator.pop(context);
-                                        },
-                                      ),
-                                    );
-                                  },
-                                ),
-                                MenuItemButton(
-                                  leadingIcon: const Icon(ZiconOutline.trash),
-                                  child: const Text("delete"),
-                                  onPressed: () {
-                                    vm.deleteDriver(e);
-                                  },
-                                ),
-                              ],
-                              builder: (context, controller, child) {
-                                return IconButton(
-                                  icon: const Icon(Icons.more_vert_rounded),
-                                  onPressed: () {
-                                    controller.open();
-                                  },
-                                );
-                              },
-                            )),
-                      )
-                      .toList()),
-        ),
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => RenameDriver(
+                                      oldName: e.name,
+                                      onRename: (newName) {
+                                        vm.renameDriver(e, newName);
+                                        Navigator.pop(context);
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                              MenuItemButton(
+                                leadingIcon: const Icon(ZiconOutline.trash),
+                                child: const Text("delete"),
+                                onPressed: () {
+                                  vm.deleteDriver(e);
+                                },
+                              ),
+                            ],
+                            builder: (context, controller, child) {
+                              return IconButton(
+                                icon: const Icon(Icons.more_vert_rounded),
+                                onPressed: () {
+                                  controller.open();
+                                },
+                              );
+                            },
+                          )),
+                    )
+                    .toList()),
       ),
     );
   }
